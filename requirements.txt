@@ -1,0 +1,5 @@
+flask
+flask-sqlalchemy
+numpy
+pillow
+face_recognition

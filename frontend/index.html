@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Gate Scanner</title>
+
+    <!-- Link to CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Scanner logic: starts the camera and scans automatically (no button) -->
+    <script src="{{ url_for('static', filename='scan.js') }}" defer></script>
+</head>
+<body>
+    <div class="container kiosk">
+        <h1>Hostel Gate Scanner</h1>
+        <p class="subtitle">Look at the camera. Your face is scanned automatically.</p>
+
+        <!-- Webcam preview with live status -->
+        <div class="camera">
+            <video id="video" autoplay playsinline muted></video>
+            <div id="pill" class="pill">Starting camera…</div>
+        </div>
+
+        <!-- Result of the last scan (OUT / IN) -->
+        <div id="result-card" class="result-card" aria-live="polite">
+            Waiting for a face…
+        </div>
+
+        <div class="page-links">
+            <a href="{{ url_for('register') }}">Register a student</a> ·
+            <a href="{{ url_for('login') }}">Staff login</a>
+        </div>
+    </div>
+</body>
+</html>

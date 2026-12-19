@@ -1,0 +1,136 @@
+{% extends "staff_base.html" %}
+{% set is_admin = True %}
+{% set active = view %}
+{% block title %}Admin - {{ 'Students' if view == 'students' else 'Outings' }}{% endblock %}
+
+{% block content %}
+<div class="tiles">
+    <div class="tile"><div class="num">{{ stats.students }}</div><div class="label">Registered students</div></div>
+    <div class="tile out"><div class="num">{{ stats.outside_now }}</div><div class="label">Outside right now</div></div>
+    <div class="tile"><div class="num">{{ stats.outings_today }}</div><div class="label">Outings today</div></div>
+    <div class="tile"><div class="num">{{ stats.outings_total }}</div><div class="label">Outings, all time</div></div>
+</div>
+
+<section class="panel">
+    {% if view == 'outings' %}
+        <h2>All outings <span class="count">{{ total }} found</span></h2>
+
+        <form class="filters" method="get" action="{{ url_for('admin') }}">
+            <div class="field">
+                <label for="q">Search</label>
+                <input type="search" id="q" name="q" value="{{ filters.q }}" placeholder="Name, reg no, room">
+            </div>
+            <div class="field">
+                <label for="date_from">From</label>
+                <input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}">
+            </div>
+            <div class="field">
+                <label for="date_to">To</label>
+                <input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}">
+            </div>
+            <div class="field">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="" {{ 'selected' if not filters.status }}>All</option>
+                    <option value="out" {{ 'selected' if filters.status == 'out' }}>Still outside</option>
+                    <option value="returned" {{ 'selected' if filters.status == 'returned' }}>Returned</option>
+                </select>
+            </div>
+            <div class="actions">
+                <button type="submit">Filter</button>
+                <a class="btn secondary" href="{{ url_for('admin') }}">Reset</a>
+                <a class="btn secondary"
+                   href="{{ url_for('admin_export', q=filters.q, date_from=filters.date_from, date_to=filters.date_to, status=filters.status) }}">Download CSV</a>
+            </div>
+        </form>
+
+        {% if rows %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th><th>Block / Room</th><th>Branch</th><th>Phone</th>
+                        <th>Went out</th><th>Came back</th><th>Time outside</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for o in rows %}
+                    <tr>
+                        <td><strong>{{ o.name }}</strong><div class="sub">{{ o.reg_no }}</div></td>
+                        <td>{{ o.hostel_block }} / {{ o.room_no }}</td>
+                        <td>{{ o.branch }}</td>
+                        <td>{{ o.phone }}</td>
+                        <td>{{ o.out_time | dt }}</td>
+                        <td>{{ o.in_time | dt }}</td>
+                        <td>{{ (o.duration | duration) or '—' }}</td>
+                        <td>
+                            {% if o.in_time %}<span class="badge in">RETURNED</span>
+                            {% else %}<span class="badge out">STILL OUT</span>{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pages > 1 %}
+        <div class="pager">
+            <a class="btn secondary {{ 'disabled' if page <= 1 }}"
+               href="{{ url_for('admin', q=filters.q, date_from=filters.date_from, date_to=filters.date_to, status=filters.status, page=page - 1) }}">Previous</a>
+            <span>Page {{ page }} of {{ pages }}</span>
+            <a class="btn secondary {{ 'disabled' if page >= pages }}"
+               href="{{ url_for('admin', q=filters.q, date_from=filters.date_from, date_to=filters.date_to, status=filters.status, page=page + 1) }}">Next</a>
+        </div>
+        {% endif %}
+        {% else %}
+            <div class="empty">No outings match these filters.</div>
+        {% endif %}
+
+    {% else %}
+        <h2>Registered students <span class="count">{{ total }} found</span></h2>
+
+        <form class="filters" method="get" action="{{ url_for('admin') }}">
+            <input type="hidden" name="view" value="students">
+            <div class="field">
+                <label for="q">Search</label>
+                <input type="search" id="q" name="q" value="{{ filters.q }}" placeholder="Name, reg no, room">
+            </div>
+            <div class="actions">
+                <button type="submit">Search</button>
+                <a class="btn secondary" href="{{ url_for('admin', view='students') }}">Reset</a>
+            </div>
+        </form>
+
+        {% if students %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th><th>Block / Room</th><th>Branch</th><th>Phone</th>
+                        <th>Outings</th><th>Last gate event</th><th>Now</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for s in students %}
+                    <tr>
+                        <td><strong>{{ s.name }}</strong><div class="sub">{{ s.reg_no }}</div></td>
+                        <td>{{ s.hostel_block }} / {{ s.room_no }}</td>
+                        <td>{{ s.branch }}</td>
+                        <td>{{ s.phone }}</td>
+                        <td>{{ s.outings }}</td>
+                        <td>{{ s.last_event | dt }}</td>
+                        <td>
+                            {% if s.outside %}<span class="badge out">OUTSIDE</span>
+                            {% else %}<span class="badge neutral">INSIDE</span>{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="empty">No students found.</div>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

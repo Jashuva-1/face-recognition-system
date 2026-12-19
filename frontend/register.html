@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+
+    <!-- Link to CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Link to JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Registration</h1>
+
+        <form id="registration-form" enctype="multipart/form-data">
+            <label for="reg_no">Registration Number:</label>
+            <input type="text" id="reg_no" name="reg_no" required>
+
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="hostel_block">Hostel Block:</label>
+            <input type="text" id="hostel_block" name="hostel_block" required>
+
+            <label for="room_no">Room Number:</label>
+            <input type="text" id="room_no" name="room_no" required>
+
+            <label for="branch">Branch:</label>
+            <input type="text" id="branch" name="branch" required>
+
+            <label for="phone">Phone Number:</label>
+            <input type="text" id="phone" name="phone" required>
+
+            <label for="face_image">Upload Face Image:</label>
+            <input type="file" id="face_image" name="face_image" accept="image/*" required>
+
+            <button type="submit">Register</button>
+        </form>
+
+        <div id="message"></div>
+
+        <div class="page-links"><a href="{{ url_for('home') }}">Back to scanner</a></div>
+    </div>
+</body>
+</html>

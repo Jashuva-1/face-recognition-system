@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hostel Outing System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="staff">
+    <header class="topbar">
+        <h1>Hostel Outing System</h1>
+        <nav>
+            <a href="{{ url_for('security') }}" class="{{ 'active' if active == 'security' }}">Security</a>
+            {% if is_admin %}
+                <a href="{{ url_for('admin') }}" class="{{ 'active' if active == 'outings' }}">Admin: Outings</a>
+                <a href="{{ url_for('admin', view='students') }}" class="{{ 'active' if active == 'students' }}">Admin: Students</a>
+            {% endif %}
+        </nav>
+        <span class="spacer"></span>
+        {% block live %}{% endblock %}
+        <span class="user">{{ username }} <a href="{{ url_for('logout') }}">Log out</a></span>
+    </header>
+
+    <main class="page">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

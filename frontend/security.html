@@ -1,0 +1,109 @@
+{% extends "staff_base.html" %}
+{% set active = 'security' %}
+{% block title %}Security Gate Log{% endblock %}
+
+{% block live %}<span class="live" id="live">Connecting…</span>{% endblock %}
+
+{% block content %}
+<div class="tiles">
+    <div class="tile out"><div class="num" id="c-outside">–</div><div class="label">Outside right now</div></div>
+    <div class="tile"><div class="num" id="c-out">–</div><div class="label">Went out today</div></div>
+    <div class="tile in"><div class="num" id="c-in">–</div><div class="label">Came back today</div></div>
+</div>
+
+<div class="two-col">
+    <section class="panel">
+        <h2>Live gate activity <span class="count">today, newest first</span></h2>
+        <ul class="feed" id="events"></ul>
+        <div class="empty" id="events-empty" hidden>No one has gone through the gate yet today.</div>
+    </section>
+
+    <section class="panel">
+        <h2>Currently outside <span class="count" id="outside-count"></span></h2>
+        <ul class="feed" id="outside"></ul>
+        <div class="empty" id="outside-empty" hidden>Everyone is inside.</div>
+    </section>
+</div>
+
+<script>
+(function () {
+    const REFRESH_MS = 3000;
+    const live = document.getElementById("live");
+    const eventsEl = document.getElementById("events");
+    const outsideEl = document.getElementById("outside");
+    let knownIds = null;   // ids already on screen, so only new ones flash
+
+    function el(tag, cls, text) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;   // textContent: never HTML
+        return e;
+    }
+
+    function who(name, regNo, block, room) {
+        const d = el("div");
+        d.append(el("div", "name", name), el("div", "sub", regNo + " · Block " + block + ", Room " + room));
+        return d;
+    }
+
+    function renderEvents(events) {
+        const frag = document.createDocumentFragment();
+        for (const ev of events) {
+            const li = el("li");
+            if (knownIds && !knownIds.has(ev.id)) li.className = "fresh";
+            li.append(
+                el("span", "time", ev.time),
+                who(ev.name, ev.reg_no, ev.hostel_block, ev.room_no),
+                el("span", "badge " + ev.action.toLowerCase(), ev.action)
+            );
+            frag.append(li);
+        }
+        eventsEl.replaceChildren(frag);
+        knownIds = new Set(events.map((e) => e.id));
+        document.getElementById("events-empty").hidden = events.length > 0;
+    }
+
+    function renderOutside(list) {
+        const frag = document.createDocumentFragment();
+        for (const s of list) {
+            const li = el("li");
+            const since = el("div");
+            since.append(el("div", "elapsed", s.elapsed), el("div", "since", "since " + s.since));
+            li.append(
+                el("span", "badge out", "OUT"),
+                who(s.name, s.reg_no, s.hostel_block, s.room_no),
+                since
+            );
+            frag.append(li);
+        }
+        outsideEl.replaceChildren(frag);
+        document.getElementById("outside-count").textContent = list.length ? "(" + list.length + ")" : "";
+        document.getElementById("outside-empty").hidden = list.length > 0;
+    }
+
+    async function refresh() {
+        try {
+            const res = await fetch("/api/security/feed", { cache: "no-store" });
+            if (res.status === 401 || res.status === 403) {
+                window.location.href = "{{ url_for('login') }}";
+                return;
+            }
+            const data = await res.json();
+            document.getElementById("c-outside").textContent = data.counts.outside_now;
+            document.getElementById("c-out").textContent = data.counts.out_today;
+            document.getElementById("c-in").textContent = data.counts.in_today;
+            renderEvents(data.events);
+            renderOutside(data.outside);
+            live.textContent = "Live · updated " + data.updated;
+            live.className = "live";
+        } catch (err) {
+            live.textContent = "Connection lost, retrying…";
+            live.className = "live down";
+        }
+    }
+
+    refresh();
+    setInterval(refresh, REFRESH_MS);
+})();
+</script>
+{% endblock %}
